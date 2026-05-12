@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math 2 — دليل الدراسة التفاعلي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #1f2937;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --ch1: #58a6ff;
+    --ch1-dim: #1a2d4d;
+    --ch2: #3fb950;
+    --ch2-dim: #0d2b14;
+    --ch3: #d2a8ff;
+    --ch3-dim: #2a1a4d;
+    --def: #ffa657;
+    --def-dim: #3d2400;
+    --thm: #ff7b72;
+    --thm-dim: #3d0d09;
+    --ex:  #39d353;
+    --ex-dim: #0b2e12;
+    --accent: #58a6ff;
+    --nav-w: 260px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    font-size: 15px;
+  }
+
+  /* ── TOP BAR ── */
+  #topbar {
+    position: fixed; top: 0; right: 0; left: 0; z-index: 100;
+    height: 56px;
+    background: rgba(13,17,23,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 16px;
+    padding: 0 20px;
+  }
+  #topbar h1 {
+    font-size: 18px; font-weight: 700; color: var(--text);
+    flex: 1;
+  }
+  #topbar h1 span { color: var(--accent); }
+
+  .chapter-tabs {
+    display: flex; gap: 8px;
+  }
+  .chapter-tabs button {
+    padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); cursor: pointer;
+    font-family: 'Cairo', sans-serif; font-size: 13px; font-weight: 600;
+    transition: all .2s;
+  }
+  .chapter-tabs button.ch1:hover, .chapter-tabs button.ch1.active { background: var(--ch1-dim); color: var(--ch1); border-color: var(--ch1); }
+  .chapter-tabs button.ch2:hover, .chapter-tabs button.ch2.active { background: var(--ch2-dim); color: var(--ch2); border-color: var(--ch2); }
+  .chapter-tabs button.ch3:hover, .chapter-tabs button.ch3.active { background: var(--ch3-dim); color: var(--ch3); border-color: var(--ch3); }
+
+  #menu-btn {
+    display: none;
+    background: none; border: 1px solid var(--border); color: var(--text);
+    padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 16px;
+  }
+
+  /* ── LAYOUT ── */
+  #layout {
+    display: flex;
+    margin-top: 56px;
+    min-height: calc(100vh - 56px);
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--nav-w);
+    background: var(--bg2);
+    border-left: 1px solid var(--border);
+    position: fixed; top: 56px; right: 0; bottom: 0;
+    overflow-y: auto; overflow-x: hidden;
+    padding: 16px 0 40px;
+    transition: transform .3s;
+  }
+  #sidebar::-webkit-scrollbar { width: 4px; }
+  #sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .nav-section { margin-bottom: 8px; }
+  .nav-chapter {
+    padding: 10px 16px;
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1.2px; color: var(--muted);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-chapter .dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .nav-chapter.c1 .dot { background: var(--ch1); }
+  .nav-chapter.c2 .dot { background: var(--ch2); }
+  .nav-chapter.c3 .dot { background: var(--ch3); }
+
+  .nav-item {
+    display: block; padding: 7px 16px 7px 28px;
+    color: var(--muted); text-decoration: none; font-size: 13px;
+    border-right: 2px solid transparent;
+    transition: all .15s; cursor: pointer;
+  }
+  .nav-item:hover { color: var(--text); background: var(--bg3); }
+  .nav-item.active { color: var(--accent); border-right-color: var(--accent); background: rgba(88,166,255,.06); }
+
+  /* ── MAIN CONTENT ── */
+  #content {
+    margin-right: var(--nav-w);
+    padding: 40px 48px 80px;
+    max-width: 900px;
+    flex: 1;
+  }
+
+  /* ── SECTIONS ── */
+  .chapter-section { display: none; }
+  .chapter-section.active { display: block; }
+
+  .chapter-header {
+    padding: 32px 32px 28px;
+    border-radius: 16px;
+    margin-bottom: 40px;
+    position: relative; overflow: hidden;
+  }
+  .chapter-header::before {
+    content: '';
+    position: absolute; top: -50px; left: -50px;
+    width: 200px; height: 200px; border-radius: 50%;
+    opacity: .07;
+  }
+  .chapter-header.c1 { background: linear-gradient(135deg, var(--ch1-dim), var(--bg2)); border: 1px solid #1a3a6d; }
+  .chapter-header.c1::before { background: var(--ch1); }
+  .chapter-header.c2 { background: linear-gradient(135deg, var(--ch2-dim), var(--bg2)); border: 1px solid #0d3b1a; }
+  .chapter-header.c2::before { background: var(--ch2); }
+  .chapter-header.c3 { background: linear-gradient(135deg, var(--ch3-dim), var(--bg2)); border: 1px solid #3a1a6d; }
+  .chapter-header.c3::before { background: var(--ch3); }
+
+  .chapter-header .ch-num {
+    font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 8px; opacity: .7;
+  }
+  .chapter-header h2 { font-size: 28px; font-weight: 900; margin-bottom: 12px; }
+  .chapter-header.c1 h2 { color: var(--ch1); }
+  .chapter-header.c2 h2 { color: var(--ch2); }
+  .chapter-header.c3 h2 { color: var(--ch3); }
+  .chapter-header p { color: var(--muted); font-size: 14px; max-width: 580px; }
+
+  .objectives-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-top: 20px;
+  }
+  .obj-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: rgba(255,255,255,.03); border-radius: 8px;
+    padding: 10px 12px; font-size: 13px; color: var(--muted);
+  }
+  .obj-item .icon { font-size: 14px; flex-shrink: 0; margin-top: 2px; }
+
+  /* ── SECTION TITLE ── */
+  .section-block { margin-bottom: 40px; }
+  .section-title {
+    font-size: 20px; font-weight: 800; margin-bottom: 20px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 10px;
+    font-weight: 700; letter-spacing: .5px;
+  }
+  .c1 .section-title .tag { background: var(--ch1-dim); color: var(--ch1); }
+  .c2 .section-title .tag { background: var(--ch2-dim); color: var(--ch2); }
+  .c3 .section-title .tag { background: var(--ch3-dim); color: var(--ch3); }
+
+  /* ── CARDS ── */
+  .card {
+    border-radius: 12px; padding: 20px 22px; margin-bottom: 18px;
+    border: 1px solid;
+  }
+  .card-def { background: var(--def-dim); border-color: #6b4000; }
+  .card-thm { background: var(--thm-dim); border-color: #6b2020; }
+  .card-ex  { background: var(--ex-dim);  border-color: #0d4020; }
+  .card-note { background: var(--bg3); border-color: var(--border); }
+  .card-law  { background: #0d1f3d; border-color: #1a3a6d; }
+
+  .card-label {
+    font-size: 11px; font-weight: 800; letter-spacing: 1.5px;
+    text-transform: uppercase; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-def  .card-label { color: var(--def); }
+  .card-thm  .card-label { color: var(--thm); }
+  .card-ex   .card-label { color: var(--ex); }
+  .card-note .card-label { color: var(--muted); }
+  .card-law  .card-label { color: var(--ch1); }
+
+  .card-label::before {
+    content: '';
+    width: 20px; height: 2px; border-radius: 2px; display: inline-block;
+  }
+  .card-def  .card-label::before { background: var(--def); }
+  .card-thm  .card-label::before { background: var(--thm); }
+  .card-ex   .card-label::before { background: var(--ex); }
+  .card-note .card-label::before { background: var(--muted); }
+  .card-law  .card-label::before { background: var(--ch1); }
+
+  .card h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+  .card p, .card li { font-size: 14px; color: #c9d1d9; line-height: 1.9; }
+  .card ul, .card ol { padding-right: 20px; }
+  .card li { margin-bottom: 4px; }
+
+  /* Math formula box */
+  .math-box {
+    background: rgba(0,0,0,.35);
+    border-radius: 8px; padding: 14px 18px; margin: 12px 0;
+    font-family: 'JetBrains Mono', monospace;
+    overflow-x: auto; text-align: center;
+    border: 1px solid rgba(255,255,255,.07);
+  }
+
+  /* Steps */
+  .steps { counter-reset: step; }
+  .step {
+    display: flex; gap: 14px; margin-bottom: 14px; align-items: flex-start;
+  }
+  .step-num {
+    counter-increment: step;
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; flex-shrink: 0;
+    background: var(--bg3); color: var(--accent); border: 1px solid var(--accent);
+  }
+  .step-body { font-size: 14px; color: #c9d1d9; padding-top: 3px; }
+
+  /* Row ops table */
+  .row-ops-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px; margin-top: 12px;
+  }
+  .rop {
+    background: var(--bg3); border-radius: 10px; padding: 14px;
+    border: 1px solid var(--border); text-align: center;
+  }
+  .rop .rop-icon { font-size: 22px; margin-bottom: 8px; }
+  .rop .rop-title { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+  .rop .rop-desc  { font-size: 12px; color: var(--muted); }
+
+  /* Summary matrix */
+  .matrix-display {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(0,0,0,.3);
+    border-radius: 8px; padding: 14px 18px;
+    display: inline-block; margin: 8px 0;
+    border: 1px solid rgba(255,255,255,.06);
+    font-size: 13px; line-height: 1.6;
+  }
+
+  /* Accordion */
+  .accordion { margin-bottom: 12px; }
+  .acc-header {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 18px;
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    font-weight: 600; font-size: 14px; transition: all .2s;
+    user-select: none;
+  }
+  .acc-header:hover { border-color: var(--accent); color: var(--accent); }
+  .acc-header .arrow { transition: transform .3s; font-size: 11px; }
+  .acc-header.open .arrow { transform: rotate(180deg); }
+  .acc-body {
+    display: none; padding: 16px 18px;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-top: none; border-radius: 0 0 10px 10px;
+    font-size: 14px; color: #c9d1d9; line-height: 1.9;
+  }
+  .acc-body.open { display: block; }
+
+  /* Solutions type badge */
+  .sol-types {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px; margin: 14px 0;
+  }
+  .sol-type {
+    border-radius: 10px; padding: 14px; text-align: center;
+    border: 1px solid;
+  }
+  .sol-type.one   { background: #0d1f3d; border-color: var(--ch1); }
+  .sol-type.inf   { background: #0d2b14; border-color: var(--ch2); }
+  .sol-type.none  { background: var(--thm-dim); border-color: var(--thm); }
+  .sol-type .st-icon { font-size: 26px; margin-bottom: 6px; }
+  .sol-type .st-title { font-size: 12px; font-weight: 800; letter-spacing: .5px; }
+  .sol-type.one   .st-title { color: var(--ch1); }
+  .sol-type.inf   .st-title { color: var(--ch2); }
+  .sol-type.none  .st-title { color: var(--thm); }
+  .sol-type .st-desc { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* Checkerboard sign pattern */
+  .sign-pattern {
+    display: inline-grid; grid-template-columns: repeat(3, 40px);
+    gap: 4px; margin: 12px auto; font-family: 'JetBrains Mono', monospace;
+  }
+  .sp-cell {
+    width: 40px; height: 40px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px; border: 1px solid;
+  }
+  .sp-plus  { background: #0d2b14; border-color: var(--ch2); color: var(--ch2); }
+  .sp-minus { background: var(--thm-dim); border-color: var(--thm); color: var(--thm); }
+
+  /* Progress bar */
+  .progress-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px;
+  }
+  .topics-count {
+    font-size: 12px; color: var(--muted);
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 4px 12px; border-radius: 20px;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    #sidebar { transform: translateX(100%); z-index: 50; }
+    #sidebar.open { transform: translateX(0); }
+    #content { margin-right: 0; padding: 24px 20px 60px; }
+    #menu-btn { display: block; }
+    .objectives-grid { grid-template-columns: 1fr; }
+    .row-ops-grid { grid-template-columns: 1fr; }
+    .sol-types { grid-template-columns: 1fr; }
+    #topbar h1 { font-size: 14px; }
+    .chapter-tabs button { padding: 5px 10px; font-size: 12px; }
+  }
+
+  /* Scroll behavior */
+  html { scroll-behavior: smooth; }
+
+  /* Section anchor offset */
+  .anchor { scroll-margin-top: 80px; }
+
+  /* Inline highlight */
+  .hl { background: rgba(88,166,255,.15); color: var(--ch1); padding: 1px 5px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+  .hl-g { background: rgba(63,185,80,.15); color: var(--ch2); padding: 1px 5px; border-radius: 4px; }
+  .hl-p { background: rgba(210,168,255,.15); color: var(--ch3); padding: 1px 5px; border-radius: 4px; }
+
+  /* Overlay */
+  #overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 40; }
+  #overlay.open { display: block; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <button id="menu-btn" onclick="toggleMenu()">☰</button>
+  <h1>Math 2 — <span>Linear Algebra</span></h1>
+  <div class="chapter-tabs">
+    <button class="ch1 active" onclick="showChapter(1)">الفصل 1</button>
+    <button class="ch2" onclick="showChapter(2)">الفصل 2</button>
+    <button class="ch3" onclick="showChapter(3)">الفصل 3</button>
+  </div>
+</div>
+
+<div id="overlay" onclick="toggleMenu()"></div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <!-- CH1 nav -->
+  <div class="nav-section" id="nav1">
+    <div class="nav-chapter c1"><div class="dot"></div> الفصل الأول</div>
+    <a class="nav-item" onclick="scrollTo('ch1-intro')">§1.1 مقدمة في المعادلات</a>
+    <a class="nav-item" onclick="scrollTo('ch1-systems')">أنظمة المعادلات الخطية</a>
+    <a class="nav-item" onclick="scrollTo('ch1-backsub')">التعويض العكسي</a>
+    <a class="nav-item" onclick="scrollTo('ch1-gaussian')">§1.2 الحذف الغاوسي</a>
+    <a class="nav-item" onclick="scrollTo('ch1-matrix')">المصفوفة المعززة</a>
+    <a class="nav-item" onclick="scrollTo('ch1-rowechelon')">الصورة الدرجية للصفوف</a>
+    <a class="nav-item" onclick="scrollTo('ch1-jordan')">حذف غاوس-جوردان</a>
+    <a class="nav-item" onclick="scrollTo('ch1-homogeneous')">الأنظمة المتجانسة</a>
+    <a class="nav-item" onclick="scrollTo('ch1-apps')">§1.3 التطبيقات</a>
+  </div>
+  <!-- CH2 nav -->
+  <div class="nav-section" id="nav2" style="display:none">
+    <div class="nav-chapter c2"><div class="dot"></div> الفصل الثاني</div>
+    <a class="nav-item" onclick="scrollTo('ch2-ops')">§2.1 عمليات المصفوفات</a>
+    <a class="nav-item" onclick="scrollTo('ch2-add')">الجمع وضرب القياس</a>
+    <a class="nav-item" onclick="scrollTo('ch2-mult')">ضرب المصفوفات</a>
+    <a class="nav-item" onclick="scrollTo('ch2-lincom')">التركيب الخطي</a>
+    <a class="nav-item" onclick="scrollTo('ch2-props')">§2.2 خصائص العمليات</a>
+    <a class="nav-item" onclick="scrollTo('ch2-thm1')">نظريات الخصائص</a>
+    <a class="nav-item" onclick="scrollTo('ch2-inv')">§2.3 المعكوس</a>
+    <a class="nav-item" onclick="scrollTo('ch2-elem')">§2.4 المصفوفات الابتدائية</a>
+    <a class="nav-item" onclick="scrollTo('ch2-applic')">§2.5 التطبيقات</a>
+  </div>
+  <!-- CH3 nav -->
+  <div class="nav-section" id="nav3" style="display:none">
+    <div class="nav-chapter c3"><div class="dot"></div> الفصل الثالث</div>
+    <a class="nav-item" onclick="scrollTo('ch3-det')">§3.1 المحدد</a>
+    <a class="nav-item" onclick="scrollTo('ch3-2x2')">محدد المصفوفة 2×2</a>
+    <a class="nav-item" onclick="scrollTo('ch3-minors')">العوامل المصاحبة</a>
+    <a class="nav-item" onclick="scrollTo('ch3-cofactors')">التوسيع بالعوامل</a>
+    <a class="nav-item" onclick="scrollTo('ch3-triangular')">المصفوفات المثلثية</a>
+    <a class="nav-item" onclick="scrollTo('ch3-rowops')">§3.2 العمليات الصفية</a>
+    <a class="nav-item" onclick="scrollTo('ch3-props')">§3.3 خصائص المحدد</a>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div id="layout">
+<div id="content">
+
+<!-- ═══════════════════════════════════════════
+     CHAPTER 1: Systems of Linear Equations
+═══════════════════════════════════════════ -->
+<div class="chapter-section c1-section active" id="chapter1">
+
+  <div class="chapter-header c1">
+    <div class="ch-num">Chapter 1</div>
+    <h2>أنظمة المعادلات الخطية</h2>
+    <p>دراسة المعادلات الخطية في n متغير، وطرق حل الأنظمة عبر الحذف الغاوسي وحذف غاوس-جوردان</p>
+    <div class="objectives-grid">
+      <div class="obj-item"><span class="icon">✦</span> حل الأنظمة الخطية بالتعويض العكسي</div>
+      <div class="obj-item"><span class="icon">✦</span> تحديد الأنظمة المتوافقة وغير المتوافقة</div>
+      <div class="obj-item"><span class="icon">✦</span> كتابة المصفوفة المعززة من نظام معادلات</div>
+      <div class="obj-item"><span class="icon">✦</span> حل الأنظمة المتجانسة وإيجاد الحلول التافهة</div>
+    </div>
+  </div>
+
+  <!-- § 1.1 -->
+  <div class="section-block c1" id="ch1-intro">
+    <div class="section-title anchor">
+      §1.1 مقدمة في أنظمة المعادلات الخطية
+      <span class="tag">Section 1.1</span>
+    </div>
+
+    <div class="card card-def">
+      <div class="card-label">تعريف أساسي</div>
+      <h4>المعادلة الخطية في n متغير</h4>
+      <p>المعادلة الخطية في المتغيرات \(x_1, x_2, \ldots, x_n\) تأخذ الشكل:</p>
+      <div class="math-box">
+        \[ a_1 x_1 + a_2 x_2 + a_3 x_3 + \cdots + a_n x_n = b \]
+      </div>
+      <p>حيث \(a_1, a_2, \ldots, a_n\) هي المعاملات (أعداد حقيقية) و\(b\) ثابت حقيقي. الرقم \(a_1\) هو <strong>المعامل الرئيسي</strong> و\(x_1\) هو <strong>المتغير الرئيسي</strong>.</p>
+    </div>
+
+    <div class="card card-note">
+      <div class="card-label">تنبيه مهم</div>
+      <h4>ما هي المعادلة الخطية؟</h4>
+      <ul>
+        <li>المتغيرات تظهر فقط بالأس الأول</li>
+        <li>لا يوجد حاصل ضرب بين متغيرين (مثل \(xy\))</li>
+        <li>لا يوجد جذور أو دوال مثلثية أو أسية في المتغيرات</li>
+        <li><span class="hl-g">خطية:</span> \(3x + 2y = 7\)، \(\quad x_1 - 2x_2 + x_3 = 0\)</li>
+        <li><span class="hl" style="background:rgba(255,123,114,.15);color:var(--thm)">غير خطية:</span> \(xy + z = 2\)، \(\quad e^x - 2y = 4\)، \(\quad \sin x_1 + 2x_2 = 0\)</li>
+      </ul>
+    </div>
+
+    <div id="ch1-systems" class="card card-def anchor">
+      <div class="card-label">تعريف</div>
+      <h4>نظام المعادلات الخطية</h4>
+      <p>نظام مكوّن من \(m\) معادلة و\(n\) متغير:</p>
+      <div class="math-box">
+        \[\begin{align} a_{11}x_1 + a_{12}x_2 + \cdots + a_{1n}x_n &= b_1 \\ a_{21}x_1 + a_{22}x_2 + \cdots + a_{2n}x_n &= b_2 \\ \vdots \quad &\vdots \\ a_{m1}x_1 + a_{m2}x_2 + \cdots + a_{mn}x_n &= b_m \end{align}\]
+      </div>
+    </div>
+
+    <div class="card card-thm">
+      <div class="card-label">قانون رئيسي</div>
+      <h4>أنواع الحلول الممكنة</h4>
+      <div class="sol-types">
+        <div class="sol-type one">
+          <div class="st-icon">●</div>
+          <div class="st-title">حل وحيد</div>
+          <div class="st-desc">نظام متوافق — خط تقاطع واحد</div>
+        </div>
+        <div class="sol-type inf">
+          <div class="st-icon">∞</div>
+          <div class="st-title">حلول لا نهائية</div>
+          <div class="st-desc">نظام متوافق — خطوط متطابقة</div>
+        </div>
+        <div class="sol-type none">
+          <div class="st-icon">∅</div>
+          <div class="st-title">لا يوجد حل</div>
+          <div class="st-desc">نظام غير متوافق — خطوط متوازية</div>
+        </div>
+      </div>
+      <p style="margin-top:10px; font-size:13px; color:var(--muted)">
+        النظام يسمى <strong>متوافقاً (Consistent)</strong> إذا كان له حل واحد على الأقل، وغير متوافق (Inconsistent) إذا لم يكن له حل.
+      </p>
+    </div>
+
+    <div id="ch1-backsub" class="section-title anchor" style="font-size:17px; margin-top:28px; margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:10px">
+      التمثيل الوسيطي والتعويض العكسي
+    </div>
+
+    <div class="card card-ex">
+      <div class="card-label">مثال محلول — التمثيل الوسيطي</div>
+      <h4>إيجاد مجموعة الحل لـ \(x_1 + 2x_2 = 4\)</h4>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body">نحل من أجل \(x_1\): \(\quad x_1 = 4 - 2x_2\)</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body">نجعل \(x_2\) متغيراً حراً: \(\quad x_2 = t\)</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body">التمثيل الوسيطي: \(\quad x_1 = 4 - 2t, \quad x_2 = t\) (حيث t عدد حقيقي أي)</div></div>
+      </div>
+    </div>
+
+    <div class="card card-def">
+      <div class="card-label">تعريف</div>
+      <h4>الصورة الدرجية للصفوف (Row-Echelon Form)</h4>
+      <p>المصفوفة في الصورة الدرجية تحقق:</p>
+      <ol>
+        <li>الصفوف التي تحتوي على أصفار فقط تكون في الأسفل</li>
+        <li>أول عنصر غير صفري في كل صف هو 1 (يُسمى "الواحد الرئيسي")</li>
+        <li>الواحد الرئيسي في الصف الأعلى يكون أكثر يساراً من الواحد الرئيسي في الصف الأدنى</li>
+      </ol>
+    </div>
+
+    <div class="card card-ex">
+      <div class="card-label">مثال محلول — التعويض العكسي</div>
+      <h4>حل النظام</h4>
+      <div class="math-box">
+        \[\begin{cases} x - 2y + 3z = 9 \\ y + 3z = 5 \\ z = 2 \end{cases}\]
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body">من المعادلة 3: \(z = 2\)</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body">نعوض في المعادلة 2: \(y + 3(2) = 5 \Rightarrow y = -1\)</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body">نعوض في المعادلة 1: \(x - 2(-1) + 3(2) = 9 \Rightarrow x = 1\)</div></div>
+      </div>
+      <div class="math-box">\[\text{الحل: } x = 1, \quad y = -1, \quad z = 2\]</div>
+    </div>
+  </div>
+
+  <!-- § 1.2 -->
+  <div class="section-block c1" id="ch1-gaussian">
+    <div class="section-title anchor">
+      §1.2 الحذف الغاوسي وحذف غاوس-جوردان
+      <span class="tag">Section 1.2</span>
+    </div>
+
+    <div id="ch1-matrix" class="card card-def anchor">
+      <div class="card-label">تعريف</div>
+      <h4>المصفوفة (Matrix)</h4>
+      <p>مصفوفة ذات \(m\) صف و\(n\) عمود (\(m \times n\)) هي مصفوفة مستطيلة تحتوي على أعداد. العنصر \(a_{ij}\) يقع في الصف \(i\) والعمود \(j\).</p>
+      <ul style="margin-top:10px">
+        <li><strong>المصفوفة المعززة (Augmented Matrix):</strong> تشمل المعاملات والطرف الأيمن من الأنظمة</li>
+        <li><strong>مصفوفة المعاملات (Coefficient Matrix):</strong> تشمل المعاملات فقط</li>
+      </ul>
+      <div class="math-box">
+        \[\underbrace{\begin{pmatrix} 1 & -4 & 3 \\ -1 & 3 & -1 \\ 2 & 0 & -4 \end{pmatrix}}_{\text{مصفوفة المعاملات}} \quad \longrightarrow \quad \underbrace{\left(\begin{array}{ccc|c} 1 & -4 & 3 & 5 \\ -1 & 3 & -1 & -3 \\ 2 & 0 & -4 & 6 \end{array}\right)}_{\text{المصفوفة المعززة}}\]
+      </div>
+    </div>
+
+    <div class="card card-law">
+      <div class="card-label">عمليات أساسية</div>
+      <h4>العمليات الابتدائية على الصفوف (Elementary Row Operations)</h4>
+      <div class="row-ops-grid">
+        <div class="rop">
+          <div class="rop-icon">↕</div>
+          <div class="rop-title">تبديل صفين</div>
+          <div class="rop-desc">تبديل الصف \(i\) مع الصف \(j\)<br>\(R_i \leftrightarrow R_j\)</div>
+        </div>
+        <div class="rop">
+          <div class="rop-icon">×</div>
+          <div class="rop-title">ضرب صف بثابت</div>
+          <div class="rop-desc">ضرب صف بثابت غير صفري \(c\)<br>\(cR_i \to R_i\)</div>
+        </div>
+        <div class="rop">
+          <div class="rop-icon">+</div>
+          <div class="rop-title">جمع مضاعف صف</div>
+          <div class="rop-desc">إضافة مضاعف صف إلى صف آخر<br>\(R_j + cR_i \to R_j\)</div>
+        </div>
+      </div>
+      <p style="margin-top:12px; font-size:13px; color:var(--muted)">المصفوفتان تكونان <strong>متكافئتين صفياً (Row-Equivalent)</strong> إذا يمكن الحصول على إحداهما من الأخرى بسلسلة عمليات ابتدائية.</p>
+    </div>
+
+    <div id="ch1-rowechelon" class="card card-law anchor">
+      <div class="card-label">طريقة الحل</div>
+      <h4>الحذف الغاوسي مع التعويض العكسي</h4>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body">اكتب المصفوفة المعززة للنظام</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body">استخدم العمليات الابتدائية لتحويل المصفوفة إلى الصورة الدرجية للصفوف</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body">اكتب النظام المقابل للصورة الدرجية، واحل بالتعويض العكسي</div></div>
+      </div>
+    </div>
+
+    <div id="ch1-jordan" class="card card-law anchor">
+      <div class="card-label">طريقة الحل</div>
+      <h4>حذف غاوس-جوردان (Gauss-Jordan Elimination)</h4>
+      <p>يكمل الاختزال حتى الحصول على <strong>الصورة الدرجية المختزلة للصفوف (Reduced Row-Echelon Form)</strong>:</p>
+      <ul>
+        <li>كل عمود يحتوي على واحد رئيسي يكون باقي عناصره أصفاراً</li>
+        <li>النتيجة مباشرة بدون تعويض عكسي</li>
+      </ul>
+      <div class="math-box">
+        \[\left(\begin{array}{ccc|c} 1 & -2 & 3 & 9 \\ -1 & 3 & 0 & -4 \\ 2 & -5 & 5 & 17 \end{array}\right) \xrightarrow{\text{غاوس-جوردان}} \left(\begin{array}{ccc|c} 1 & 0 & 0 & 1 \\ 0 & 1 & 0 & -1 \\ 0 & 0 & 1 & 2 \end{array}\right)\]
+      </div>
+    </div>
+
+    <div class="card card-ex">
+      <div class="card-label">مثال محلول — نظام غير متوافق</div>
+      <h4>النظام لا يملك حلاً عندما نحصل على تناقض</h4>
+      <p>إذا وصلنا أثناء الاختزال إلى صف من الشكل:</p>
+      <div class="math-box">\[\left(\begin{array}{ccc|c} 0 & 0 & 0 & -2 \end{array}\right)\]</div>
+      <p>فهذا يعني المعادلة <span class="hl">0 = -2</span> وهي متناقضة ← النظام <strong>غير متوافق (Inconsistent)</strong>، لا يوجد حل.</p>
+    </div>
+
+    <div id="ch1-homogeneous" class="card card-thm anchor">
+      <div class="card-label">نظرية 1.1</div>
+      <h4>عدد حلول النظام المتجانس</h4>
+      <p>النظام المتجانس (حيث كل الطرف الأيمن = 0) يحقق دائماً:</p>
+      <ul>
+        <li>دائماً متوافق — الحل التافه \((0, 0, \ldots, 0)\) موجود دائماً</li>
+        <li>إذا كان عدد المعادلات أقل من عدد المتغيرات ← حلول لا نهائية</li>
+      </ul>
+      <div class="math-box">\[\text{إذا } m < n \Rightarrow \text{حلول لا نهائية عدا التافهة}\]</div>
+    </div>
+  </div>
+
+  <!-- § 1.3 -->
+  <div class="section-block c1" id="ch1-apps">
+    <div class="section-title anchor">
+      §1.3 تطبيقات أنظمة المعادلات الخطية
+      <span class="tag">Section 1.3</span>
+    </div>
+
+    <div class="card card-def">
+      <div class="card-label">تطبيق 1</div>
+      <h4>توفيق المنحنى الكثيري (Polynomial Curve Fitting)</h4>
+      <p>لإيجاد كثيرة حدود من الدرجة \(n-1\) تمر بـ \(n\) نقطة مختلفة \((x_1, y_1), \ldots, (x_n, y_n)\):</p>
+      <div class="math-box">
+        \[p(x) = a_0 + a_1 x + a_2 x^2 + \cdots + a_{n-1} x^{n-1}\]
+      </div>
+      <p>نعوض كل نقطة في \(p(x)\) للحصول على نظام من \(n\) معادلة في \(n\) مجهول.</p>
+    </div>
+
+    <div class="card card-ex">
+      <div class="card-label">مثال محلول</div>
+      <h4>إيجاد كثيرة الحدود التي تمر بـ (1,4)، (2,0)، (3,12)</h4>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body">نفرض: \(p(x) = a_0 + a_1 x + a_2 x^2\)</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body">نعوض النقاط: \(p(1)=4\)، \(p(2)=0\)، \(p(3)=12\)</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body">نحل النظام: \(a_0 = 24, \; a_1 = -28, \; a_2 = 8\)</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-body">النتيجة: \(p(x) = 24 - 28x + 8x^2\)</div></div>
+      </div>
+    </div>
+
+    <div class="card card-def">
+      <div class="card-label">تطبيق 2</div>
+      <h4>تحليل الشبكات (Network Analysis)</h4>
+      <p>عند نقطة التفرع: <strong>مجموع التدفق الداخل = مجموع التدفق الخارج</strong></p>
+      <p>في الشبكات الكهربائية — قانونا كيرشهوف:</p>
+      <ul>
+        <li><strong>القانون الأول:</strong> مجموع التيارات الداخلة = مجموع التيارات الخارجة عند أي نقطة تفرع</li>
+        <li><strong>القانون الثاني:</strong> مجموع \(IR\) حول مسار مغلق = مجموع قيم الجهد في المسار</li>
+      </ul>
+    </div>
+
+  </div>
+</div><!-- end chapter 1 -->
+
+
+<!-- ═══════════════════════════════════════════
+     CHAPTER 2: Matrices
+═══════════════════════════════════════════ -->
+<div class="chapter-section c2-section" id="chapter2">
+
+  <div class="chapter-header c2">
+    <div class="ch-num">Chapter 2</div>
+    <h2>المصفوفات</h2>
+    <p>عمليات المصفوفات، خصائص الضرب، المعكوس، المصفوفات الابتدائية، والتطبيقات</p>
+    <div class="objectives-grid">
+      <div class="obj-item"><span class="icon">✦</span> جمع المصفوفات وضرب القياس وضرب المصفوفات</div>
+      <div class="obj-item"><span class="icon">✦</span> إيجاد معكوس المصفوفة إن وُجد</div>
+      <div class="obj-item"><span class="icon">✦</span> تحليل مصفوفة إلى حاصل ضرب مصفوفات ابتدائية</div>
+      <div class="obj-item"><span class="icon">✦</span> حل أنظمة بشكل Ax=b</div>
+    </div>
+  </div>
+
+  <!-- § 2.1 -->
+  <div class="section-block c2" id="ch2-ops">
+    <div class="section-title anchor">
+      §2.1 عمليات المصفوفات
+      <span class="tag">Section 2.1</span>
+    </div>
+
+    <div class="card card-def">
+      <div class="card-label">تعريف</div>
+      <h4>تساوي المصفوفتين</h4>
+      <p>المصفوفتان \(A = [a_{ij}]\) و\(B = [b_{ij}]\) متساويتان إذا كانتا من نفس الحجم \((m \times n)\) وكان \(a_{ij} = b_{ij}\) لكل \(i, j\).</p>
+    </div>
+
+    <div id="ch2-add" class="card card-def anchor">
+      <div class="card-label">تعريف</div>
+      <h4>جمع المصفوفات (Matrix Addition)</h4>
+      <p>إذا كانت \(A\) و\(B\) من نفس الحجم \(m \times n\)، فإن:</p>
+      <div class="math-box">\[A + B = [a_{ij} + b_{ij}]\]</div>
+      <p style="margin-top:8px">أي نجمع العناصر المتناظرة. جمع مصفوفتين من حجمين مختلفين <strong>غير معرَّف</strong>.</p>
+    </div>
+
+    <div class="card card-def">
+      <div class="card-label">تعريف</div>
+      <h4>ضرب القياس (Scalar Multiplication)</h4>
+      <p>إذا كانت \(A = [a_{ij}]\) مصفوفة \(m \times n\) و\(c\) قياسياً (عدداً حقيقياً)، فإن:</p>
+      <div class="math-box">\[cA = [c \cdot a_{ij}]\]</div>
+      <p style="margin-top:8px">نضرب كل عنصر في المصفوفة بـ \(c\). يُستخدم \(-A = (-1)A\) لتعريف <strong>الطرح</strong>: \(A - B = A + (-1)B\).</p>
+    </div>
+
+    <div id="ch2-mult" class="card card-def anchor">
+      <div class="card-label">تعريف — ضرب المصفوفات</div>
+      <h4>Matrix Multiplication</h4>
+      <p>إذا كانت \(A\) مصفوفة \(m \times n\) و\(B\) مصفوفة \(n \times p\)، فحاصل الضرب \(AB\) مصفوفة \(m \times p\) حيث:</p>
+      <div class="math-box">
+        \[c_{ij} = \sum_{k=1}^{n} a_{ik} b_{kj} = a_{i1}b_{1j} + a_{i2}b_{2j} + \cdots + a_{in}b_{nj}\]
+      </div>
+      <div class="card card-note" style="margin-top:12px; background:rgba(255,123,114,.05); border-color:#6b2020">
+        <div class="card-label" style="color:var(--thm)">تحذير مهم</div>
+        <p>ضرب المصفوفات <strong>ليس تبادلياً</strong> بشكل عام: \(AB \neq BA\) في الغالب!</p>
+        <p style="margin-top:6px">لكي يكون الضرب \(AB\) معرَّفاً، يجب أن يساوي <strong>عدد أعمدة A</strong> عدد <strong>صفوف B</strong>.</p>
+      </div>
+    </div>
+
+    <div class="card card-ex">
+      <div class="card-label">مثال محلول — ضرب المصفوفات</div>
+      <h4>إيجاد \(AB\)</h4>
+      <div class="math-box">
+        \[A = \begin{pmatrix} -1 & 3 \\ 4 & -2 \\ 5 & 0 \end{pmatrix}_{3\times2} \quad B = \begin{pmatrix} -3 & 2 \\ -4 & 1 \end{pmatrix}_{2\times2}\]
+      </div>
+      <p>الضرب \(AB\) معرَّف لأن عدد أعمدة A (=2) = عدد صفوف B (=2)، والنتيجة \(3 \times 2\):</p>
+      <div class="math-box">
+        \[AB = \begin{pmatrix} (-1)(-3)+(3)(-4) & (-1)(2)+(3)(1) \\ (4)(-3)+(-2)(-4) & (4)(2)+(-2)(1) \\ (5)(-3)+(0)(-4) & (5)(2)+(0)(1) \end{pmatrix} = \begin{pmatrix} -9 & 1 \\ -4 & 6 \\ -15 & 10 \end{pmatrix}\]
+      </div>
+    </div>
+
+    <div id="ch2-lincom" class="card card-def anchor">
+      <div class="card-label">مفهوم مهم</div>
+      <h4>التركيب الخطي (Linear Combination)</h4>
+      <p>نظام \(Ax = b\) يمكن كتابته بصورة:</p>
+      <div class="math-box">
+        \[x_1 \mathbf{a}_1 + x_2 \mathbf{a}_2 + \cdots + x_n \mathbf{a}_n = \mathbf{b}\]
+      </div>
+      <p>حيث \(\mathbf{a}_1, \mathbf{a}_2, \ldots, \mathbf{a}_n\) هي أعمدة المصفوفة \(A\). النظام متوافق إذا وفقط إذا يمكن التعبير عن \(\mathbf{b}\) كتركيب خطي لأعمدة \(A\).</p>
+    </div>
+  </div>
+
+  <!-- § 2.2 -->
+  <div class="section-block c2" id="ch2-props">
+    <div class="section-title anchor">
+      §2.2 خصائص عمليات المصفوفات
+      <span class="tag">Section 2.2</span>
+    </div>
+
+    <div id="ch2-thm1" class="card card-thm anchor">
+      <div class="card-label">نظرية 2.1</div>
+      <h4>خصائص جمع المصفوفات وضرب القياس</h4>
+      <p>إذا كانت \(A, B, C\) مصفوفات \(m \times n\) و\(c, d\) قياسيين:</p>
+      <ol>
+        <li><strong>التبادلية:</strong> \(A + B = B + A\)</li>
+        <li><strong>التجميعية:</strong> \(A + (B + C) = (A + B) + C\)</li>
+        <li><strong>تجميعية القياس:</strong> \((cd)A = c(dA)\)</li>
+        <li><strong>محايد الضرب:</strong> \(1 \cdot A = A\)</li>
+        <li><strong>التوزيعية (1):</strong> \(c(A + B) = cA + cB\)</li>
+        <li><strong>التوزيعية (2):</strong> \((c + d)A = cA + dA\)</li>
+      </ol>
+    </div>
+
+    <div class="card card-thm">
+      <div class="card-label">نظرية 2.2</div>
+      <h4>خصائص المصفوفة الصفرية</h4>
+      <ul>
+        <li>\(A + O_{mn} = A\) &nbsp; (المصفوفة الصفرية هي المحايد الجمعي)</li>
+        <li>\(A + (-A) = O_{mn}\) &nbsp; (المعكوس الجمعي)</li>
+        <li>إذا \(cA = O_{mn}\) فإن \(c = 0\) أو \(A = O_{mn}\)</li>
+      </ul>
+    </div>
+
+    <div class="card card-note">
+      <div class="card-label">قاعدة</div>
+      <h4>حل معادلات المصفوفات</h4>
+      <p>قياساً على الأعداد الحقيقية:</p>
+      <div class="math-box">
+        \[X + A = B \;\Rightarrow\; X = B - A\]
+        \[3X + A = B \;\Rightarrow\; X = \tfrac{1}{3}(B - A)\]
+      </div>
+    </div>
+  </div>
+
+  <!-- § 2.3 -->
+  <div class="section-block c2" id="ch2-inv">
+    <div class="section-title anchor">
+      §2.3 معكوس المصفوفة
+      <span class="tag">Section 2.3</span>
+    </div>
+
+    <div class="card card-def">
+      <div class="card-label">تعريف</div>
+      <h4>المصفوفة المعكوسة (Inverse Matrix)</h4>
+      <p>المصفوفة المربعة \(A\) تسمى <strong>قابلة للعكس (Invertible)</strong> إذا وجدت مصفوفة \(B\) بحيث:</p>
+      <div class="math-box">\[AB = BA = I_n\]</div>
+      <p>حيث \(I_n\) هي مصفوفة الوحدة. يكتب: \(B = A^{-1}\)</p>
+    </div>
+
+    <div class="card card-law">
+      <div class="card-label">طريقة حساب المعكوس</div>
+      <h4>إيجاد \(A^{-1}\) باستخدام حذف غاوس-جوردان</h4>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body">كوّن المصفوفة الممتدة \([A \mid I]\)</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body">طبّق عمليات الصفوف الابتدائية حتى تصبح المصفوفة اليسرى هي \(I\)</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body">المصفوفة اليمنى الناتجة هي \(A^{-1}\)</div></div>
+      </div>
+      <div class="math-box">[A \mid I] \xrightarrow{\text{عمليات صفية}} [I \mid A^{-1}]</div>
+    </div>
+
+    <div class="card card-thm">
+      <div class="card-label">نتيجة مهمة</div>
+      <h4>معكوس مصفوفة 2×2</h4>
+      <div class="math-box">
+        \[A = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \quad \Rightarrow \quad A^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}\]
+      </div>
+      <p>شرط الوجود: \(ad - bc \neq 0\) (أي \(\det(A) \neq 0\))</p>
+    </div>
+
+    <div class="card card-note">
+      <div class="card-label">خصائص المعكوس</div>
+      <h4>قواعد مهمة</h4>
+      <ul>
+        <li>\((A^{-1})^{-1} = A\)</li>
+        <li>\((AB)^{-1} = B^{-1} A^{-1}\) &nbsp; (ينعكس الترتيب!)</li>
+        <li>\((A^T)^{-1} = (A^{-1})^T\)</li>
+        <li>إذا كان \(A\) قابلاً للعكس: حل \(Ax = b\) هو \(x = A^{-1}b\)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- § 2.4 -->
+  <div class="section-block c2" id="ch2-elem">
+    <div class="section-title anchor">
+      §2.4 المصفوفات الابتدائية
+      <span class="tag">Section 2.4</span>
+    </div>
+
+    <div class="card card-def">
+      <div class="card-label">تعريف</div>
+      <h4>المصفوفة الابتدائية (Elementary Matrix)</h4>
+      <p>مصفوفة تُحصَل عليها بتطبيق عملية صفية ابتدائية <strong>واحدة</strong> على مصفوفة الوحدة \(I\). لكل عملية صفية على \(A\)، يوجد مكافئ بضرب مصفوفة ابتدائية على اليسار:</p>
+      <div class="math-box">\[EA \equiv \text{تطبيق العملية الصفية على } A\]</div>
+    </div>
+
+    <div class="card card-thm">
+      <div class="card-label">نظرية مهمة</div>
+      <h4>المصفوفة القابلة للعكس = حاصل ضرب مصفوفات ابتدائية</h4>
+      <p>المصفوفة المربعة \(A\) قابلة للعكس إذا وفقط إذا يمكن كتابتها على الصورة:</p>
+      <div class="math-box">\[A = E_1 E_2 \cdots E_k\]</div>
+      <p>حيث \(E_1, \ldots, E_k\) مصفوفات ابتدائية.</p>
+    </div>
+  </div>
+
+  <!-- § 2.5 -->
+  <div class="section-block c2" id="ch2-applic">
+    <div class="section-title anchor">
+      §2.5 تطبيقات عمليات المصفوفات
+      <span class="tag">Section 2.5</span>
+    </div>
+
+    <div class="accordion">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        نموذج ليونتيف للمدخلات والمخرجات (Leontief Input-Output Model) <span class="arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <p>يُمثَّل الاقتصاد بعدة قطاعات. إذا كانت \(x\) متجه الإنتاج و\(C\) مصفوفة الاستهلاك و\(d\) متجه الطلب الخارجي:</p>
+        <div class="math-box">\[x = Cx + d \quad \Rightarrow \quad (I - C)x = d \quad \Rightarrow \quad x = (I-C)^{-1}d\]</div>
+      </div>
+    </div>
+
+    <div class="accordion">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        تشفير وفك تشفير الرسائل باستخدام المصفوفات <span class="arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <p>نحوّل الحروف إلى أرقام، ونضرب بمصفوفة التشفير \(A\) للتشفير. لفك التشفير نضرب بـ \(A^{-1}\).</p>
+        <div class="math-box">\[\text{رسالة مشفرة} = A \times \text{رسالة أصلية}\]</div>
+      </div>
+    </div>
+
+    <div class="accordion">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        طريقة المربعات الصغرى (Least Squares) <span class="arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <p>لإيجاد أفضل ملاءمة خطية لمجموعة بيانات، تُحل المعادلة الطبيعية:</p>
+        <div class="math-box">\[A^T A x = A^T b\]</div>
+        <p>هذا يعطي خط الانحدار الأفضل (Least Squares Regression Line).</p>
+      </div>
+    </div>
+  </div>
+</div><!-- end chapter 2 -->
+
+
+<!-- ═══════════════════════════════════════════
+     CHAPTER 3: Determinants
+═══════════════════════════════════════════ -->
+<div class="chapter-section c3-section" id="chapter3">
+
+  <div class="chapter-header c3">
+    <div class="ch-num">Chapter 3</div>
+    <h2>المحددات (Determinants)</h2>
+    <p>تعريف المحدد، حسابه بالعوامل المصاحبة والعمليات الصفية، وخصائصه الأساسية</p>
+    <div class="objectives-grid">
+      <div class="obj-item"><span class="icon">✦</span> إيجاد محدد مصفوفة بالتوسيع بالعوامل</div>
+      <div class="obj-item"><span class="icon">✦</span> تبسيط حساب المحدد بالعمليات الصفية</div>
+      <div class="obj-item"><span class="icon">✦</span> معرفة تأثير العمليات الصفية على المحدد</div>
+      <div class="obj-item"><span class="icon">✦</span> استخدام خصائص المحدد في التحقق</div>
+    </div>
+  </div>
+
+  <!-- § 3.1 -->
+  <div class="section-block c3" id="ch3-det">
+    <div class="section-title anchor">
+      §3.1 محدد المصفوفة
+      <span class="tag">Section 3.1</span>
+    </div>
+
+    <div id="ch3-2x2" class="card card-def anchor">
+      <div class="card-label">تعريف</div>
+      <h4>محدد المصفوفة 2×2</h4>
+      <div class="math-box">
+        \[\det(A) = |A| = \begin{vmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{vmatrix} = a_{11}a_{22} - a_{21}a_{12}\]
+      </div>
+      <p style="margin-top:10px">المحدد = الفرق بين حاصل ضرب القطر الرئيسي وحاصل ضرب القطر الثانوي.</p>
+      <div class="card card-ex" style="margin-top:12px">
+        <div class="card-label">أمثلة سريعة</div>
+        <p>\(\begin{vmatrix} 2 & 1 \\ -3 & 2 \end{vmatrix} = (2)(2)-(−3)(1) = 4+3 = 7\)</p>
+        <p>\(\begin{vmatrix} 4 & 1 \\ 2 & 2 \end{vmatrix} = (4)(2)-(2)(1) = 8-4 = 4\)</p>
+        <p>المحدد يمكن أن يكون موجباً أو سالباً أو صفراً.</p>
+      </div>
+    </div>
+
+    <div id="ch3-minors" class="card card-def anchor">
+      <div class="card-label">تعريف</div>
+      <h4>الصغرى (Minors) والعوامل المصاحبة (Cofactors)</h4>
+      <p>لمصفوفة مربعة \(A\):</p>
+      <ul>
+        <li><strong>الصغرى \(M_{ij}\):</strong> محدد المصفوفة الناتجة بحذف الصف \(i\) والعمود \(j\)</li>
+        <li><strong>العامل المصاحب \(C_{ij}\):</strong></li>
+      </ul>
+      <div class="math-box">\[C_{ij} = (-1)^{i+j} M_{ij}\]</div>
+      <p>نمط الإشارات يتبع لوحة الشطرنج:</p>
+      <div style="text-align:center; margin-top:12px">
+        <div class="sign-pattern">
+          <div class="sp-cell sp-plus">+</div><div class="sp-cell sp-minus">−</div><div class="sp-cell sp-plus">+</div>
+          <div class="sp-cell sp-minus">−</div><div class="sp-cell sp-plus">+</div><div class="sp-cell sp-minus">−</div>
+          <div class="sp-cell sp-plus">+</div><div class="sp-cell sp-minus">−</div><div class="sp-cell sp-plus">+</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="ch3-cofactors" class="card card-thm anchor">
+      <div class="card-label">نظرية 3.1</div>
+      <h4>التوسيع بالعوامل المصاحبة (Expansion by Cofactors)</h4>
+      <p>محدد مصفوفة \(n \times n\) يُحسب بالتوسيع على أي صف أو عمود:</p>
+      <div class="math-box">
+        \[\det(A) = a_{i1}C_{i1} + a_{i2}C_{i2} + \cdots + a_{in}C_{in} \quad \text{(توسيع على الصف } i\text{)}\]
+      </div>
+    </div>
+
+    <div class="card card-ex">
+      <div class="card-label">مثال محلول — محدد مصفوفة 3×3</div>
+      <h4>إيجاد محدد مصفوفة 3×3 بالتوسيع على الصف الأول</h4>
+      <div class="math-box">
+        \[\begin{vmatrix} 1 & 2 & -1 \\ 3 & 0 & 2 \\ -2 & 1 & 3 \end{vmatrix}\]
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body">
+          \(C_{11} = (+1)\begin{vmatrix}0&2\\1&3\end{vmatrix} = (0)(3)-(1)(2) = -2\)
+        </div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body">
+          \(C_{12} = (-1)\begin{vmatrix}3&2\\-2&3\end{vmatrix} = -(9+4) = -13\)
+        </div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body">
+          \(C_{13} = (+1)\begin{vmatrix}3&0\\-2&1\end{vmatrix} = 3\)
+        </div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-body">
+          \(\det = 1(-2) + 2(-13) + (-1)(3) = -2 - 26 - 3 = -31\)
+        </div></div>
+      </div>
+    </div>
+
+    <div id="ch3-triangular" class="card card-thm anchor">
+      <div class="card-label">نظرية 3.2</div>
+      <h4>محدد المصفوفة المثلثية (Triangular Matrix)</h4>
+      <p>إذا كانت \(A\) مصفوفة مثلثية (علوية أو سفلية)، فإن محددها يساوي <strong>حاصل ضرب عناصر القطر الرئيسي</strong>:</p>
+      <div class="math-box">
+        \[\det(A) = a_{11} \cdot a_{22} \cdot a_{33} \cdots a_{nn}\]
+      </div>
+      <p style="margin-top:8px; font-size:13px; color:var(--muted)">هذه النظرية تجعل حساب المحدد بعد الاختزال الصفي فعالاً جداً!</p>
+    </div>
+  </div>
+
+  <!-- § 3.2 -->
+  <div class="section-block c3" id="ch3-rowops">
+    <div class="section-title anchor">
+      §3.2 حساب المحدد بالعمليات الصفية
+      <span class="tag">Section 3.2</span>
+    </div>
+
+    <div class="card card-thm">
+      <div class="card-label">نظرية 3.3</div>
+      <h4>تأثير العمليات الصفية على المحدد</h4>
+      <div class="row-ops-grid">
+        <div class="rop">
+          <div class="rop-icon">↕</div>
+          <div class="rop-title">تبديل صفين</div>
+          <div class="rop-desc" style="color:#e6edf3">\(\det(B) = -\det(A)\)</div>
+          <div class="rop-desc">تغيير الإشارة</div>
+        </div>
+        <div class="rop">
+          <div class="rop-icon">+</div>
+          <div class="rop-title">جمع مضاعف صف</div>
+          <div class="rop-desc" style="color:#e6edf3">\(\det(B) = \det(A)\)</div>
+          <div class="rop-desc">المحدد لا يتغير</div>
+        </div>
+        <div class="rop">
+          <div class="rop-icon">×</div>
+          <div class="rop-title">ضرب صف بـ c</div>
+          <div class="rop-desc" style="color:#e6edf3">\(\det(B) = c \cdot \det(A)\)</div>
+          <div class="rop-desc">يُضرب المحدد بـ c</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-ex">
+      <div class="card-label">مثال محلول — حساب المحدد بالعمليات الصفية</div>
+      <h4>إيجاد محدد المصفوفة \(A\)</h4>
+      <p>الهدف: اختزل إلى مصفوفة مثلثية ثم احسب ضرب القطر:</p>
+      <div class="math-box">
+        \[A = \begin{pmatrix}2&-3&10\\1&2&-2\\0&1&-3\end{pmatrix}\]
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body">تبديل الصف 1 والصف 2: \(\det = -\det(A)\)</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body">طرح 2 مضاعف الصف 1 من الصف 2</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body">استخراج عامل \(-7\) من الصف 2: \(\det = -7 \cdot (-\det)\)</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-body">طرح الصف 2 من الصف 3 → مصفوفة مثلثية</div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-body">النتيجة: \(\det(A) = 7 \times (1)(1)(-1) = -7\)</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- § 3.3 -->
+  <div class="section-block c3" id="ch3-props">
+    <div class="section-title anchor">
+      §3.3 خصائص المحددات
+      <span class="tag">Section 3.3</span>
+    </div>
+
+    <div class="card card-thm">
+      <div class="card-label">خصائص أساسية</div>
+      <h4>أهم خصائص المحددات</h4>
+      <ol>
+        <li style="margin-bottom:8px"><strong>مصفوفة بصف صفري أو عمود صفري:</strong> \(\det(A) = 0\)</li>
+        <li style="margin-bottom:8px"><strong>مصفوفة بصفين متشابهين:</strong> \(\det(A) = 0\)</li>
+        <li style="margin-bottom:8px"><strong>المنقولة (Transpose):</strong> \(\det(A^T) = \det(A)\)</li>
+        <li style="margin-bottom:8px"><strong>ضرب مصفوفتين:</strong> \(\det(AB) = \det(A) \cdot \det(B)\)</li>
+        <li style="margin-bottom:8px"><strong>المعكوس:</strong> \(\det(A^{-1}) = \dfrac{1}{\det(A)}\) &nbsp; (إذا وُجد)</li>
+        <li style="margin-bottom:8px"><strong>شرط القابلية للعكس:</strong> \(A\) قابلة للعكس إذا وفقط إذا \(\det(A) \neq 0\)</li>
+      </ol>
+    </div>
+
+    <div class="card card-note">
+      <div class="card-label">ملاحظة عملية</div>
+      <h4>متى يساوي المحدد صفراً؟</h4>
+      <p>المحدد = 0 في الحالات التالية:</p>
+      <ul>
+        <li>يوجد صف أو عمود بالكامل أصفار</li>
+        <li>يوجد صفان أو عمودان متطابقان</li>
+        <li>يوجد صف (أو عمود) هو تركيب خطي من الصفوف الأخرى</li>
+      </ul>
+      <p style="margin-top:8px; color:var(--thm)"><strong>مهم:</strong> إذا كان \(\det(A) = 0\) فالنظام \(Ax = b\) إما لا حل له أو حلول لا نهائية!</p>
+    </div>
+
+    <div class="card card-ex">
+      <div class="card-label">خلاصة الربط</div>
+      <h4>ملخص الشروط المتكافئة للمصفوفة القابلة للعكس</h4>
+      <p>المصفوفة المربعة \(A\) قابلة للعكس إذا وفقط إذا تحقق أي شرط من الشروط التالية (وهي جميعاً متكافئة):</p>
+      <ul>
+        <li>\(\det(A) \neq 0\)</li>
+        <li>\(A\) متكافئة صفياً مع مصفوفة الوحدة \(I_n\)</li>
+        <li>النظام \(Ax = b\) له حل وحيد لكل \(b\)</li>
+        <li>النظام المتجانس \(Ax = 0\) له فقط الحل التافه</li>
+        <li>رتبة \(A\) تساوي \(n\)</li>
+      </ul>
+    </div>
+  </div>
+
+</div><!-- end chapter 3 -->
+
+</div><!-- end content -->
+</div><!-- end layout -->
+
+<script>
+  // ── CHAPTER SWITCHING ──
+  function showChapter(n) {
+    // hide all sections
+    document.querySelectorAll('.chapter-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.chapter-tabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#sidebar .nav-section').forEach(ns => ns.style.display = 'none');
+
+    // show selected
+    document.getElementById('chapter' + n).classList.add('active');
+    document.querySelectorAll('.chapter-tabs button')[n-1].classList.add('active');
+    document.getElementById('nav' + n).style.display = 'block';
+
+    window.scrollTo({top:0, behavior:'smooth'});
+    if(MathJax) MathJax.typeset();
+  }
+
+  // ── SCROLL TO ANCHOR ──
+  function scrollTo(id) {
+    const el = document.getElementById(id);
+    if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+    // Close sidebar on mobile
+    if(window.innerWidth < 900) {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('overlay').classList.remove('open');
+    }
+    // Highlight active nav
+    document.querySelectorAll('.nav-item').forEach(a => a.classList.remove('active'));
+    event && event.target && event.target.classList.add('active');
+  }
+
+  // ── MOBILE MENU ──
+  function toggleMenu() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('open');
+  }
+
+  // ── ACCORDION ──
+  function toggleAcc(header) {
+    const body = header.nextElementSibling;
+    const isOpen = header.classList.contains('open');
+    header.classList.toggle('open', !isOpen);
+    body.classList.toggle('open', !isOpen);
+  }
+
+  // ── ACTIVE NAV ON SCROLL ──
+  window.addEventListener('scroll', () => {
+    const anchors = document.querySelectorAll('.anchor[id]');
+    let current = '';
+    anchors.forEach(a => {
+      if(a.getBoundingClientRect().top < 120) current = a.id;
+    });
+    document.querySelectorAll('.nav-item').forEach(n => {
+      n.classList.remove('active');
+      if(n.getAttribute('onclick') && n.getAttribute('onclick').includes(current)) n.classList.add('active');
+    });
+  });
+
+  // Initialize MathJax
+  window.MathJax = {
+    tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+    startup: { typeset: true }
+  };
+</script>
+</body>
+</html>
